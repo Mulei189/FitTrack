@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainer Progress Monitoring - FitTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .progress-positive { color: #10b981; }
+        .progress-negative { color: #ef4444; }
+        .progress-neutral { color: #6b7280; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-dumbbell text-blue-600 text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold text-gray-900">FitTrack Trainer Portal</h1>
+                </div>
+                <nav class="flex space-x-4">
+                    <a href="#" class="text-gray-600 hover:text-gray-900">Dashboard</a>
+                    <a href="#" class="text-blue-600 font-medium">Progress Monitoring</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-900">Members</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-900">Workouts</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Title -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-900">Progress Monitoring</h2>
+            <p class="text-gray-600 mt-1">Track and analyze your members' fitness progress</p>
+        </div>
+
+        <!-- Members Progress Table -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Members Progress Overview</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Baseline Weight</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Weight</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Weight Change</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">BMI</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completion Rate</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Attendance</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Baseline Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="membersTableBody">
+                        <!-- Members will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Progress Entry Section -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Record Progress Entry</h3>
+                <p class="text-sm text-gray-600 mt-1">Record current measurements for member progress tracking</p>
+            </div>
+            <div class="p-6">
+                <form id="progressForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select Member</label>
+                            <select id="progressMemberSelect" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Choose a member...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                            <input type="date" id="progressDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Weight (kg) *</label>
+                            <input type="number" step="0.1" id="progressWeight" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Height (cm) *</label>
+                            <input type="number" id="progressHeight" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Body Fat (%)</label>
+                            <input type="number" step="0.1" id="progressBodyFat" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Muscle Mass (kg)</label>
+                            <input type="number" step="0.1" id="progressMuscleMass" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Chest (cm)</label>
+                            <input type="number" step="0.1" id="progressChest" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Waist (cm)</label>
+                            <input type="number" step="0.1" id="progressWaist" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Arms (cm)</label>
+                            <input type="number" step="0.1" id="progressArms" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Thighs (cm)</label>
+                            <input type="number" step="0.1" id="progressThighs" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                        <textarea id="progressNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Progress notes..."></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <i class="fas fa-save mr-2"></i>Save Progress Entry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Baseline Entry Section -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Set Member Baseline</h3>
+                <p class="text-sm text-gray-600 mt-1">Record initial measurements for new members before starting their training program</p>
+            </div>
+            <div class="p-6">
+                <form id="baselineForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select Member</label>
+                            <select id="memberSelect" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Choose a member...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                            <input type="date" id="baselineDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Weight (kg)</label>
+                            <input type="number" step="0.1" id="weight" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Height (cm)</label>
+                            <input type="number" id="height" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Body Fat (%)</label>
+                            <input type="number" step="0.1" id="bodyFat" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Muscle Mass (kg)</label>
+                            <input type="number" step="0.1" id="muscleMass" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Chest (cm)</label>
+                            <input type="number" step="0.1" id="chest" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Waist (cm)</label>
+                            <input type="number" step="0.1" id="waist" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Arms (cm)</label>
+                            <input type="number" step="0.1" id="arms" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Thighs (cm)</label>
+                            <input type="number" step="0.1" id="thighs" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                        <textarea id="baselineNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Initial assessment notes..."></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <i class="fas fa-save mr-2"></i>Save Baseline
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Progress Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Weight Progress Chart -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Weight Progress Trends</h3>
+                <canvas id="weightChart"></canvas>
+            </div>
+
+            <!-- Completion Rates Chart -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Workout Completion Rates</h3>
+                <canvas id="completionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Performers -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Top Performers</h3>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="topPerformers">
+                    <!-- Top performers will be populated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Member Details Modal -->
+    <div id="memberModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-lg bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-900" id="modalTitle">Member Progress Details</h3>
+                <button onclick="closeMemberModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modalContent">
+                <!-- Modal content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = '/api/trainer-progress';
+        let authToken = localStorage.getItem('authToken');
+
+        // Charts
+        let weightChart = null;
+        let completionChart = null;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProgressOverview();
+            loadProgressAnalytics();
+            loadMembersForBaseline();
+            loadMembersForProgress();
+            setupBaselineForm();
+            setupProgressForm();
+        });
+
+        // Load progress overview
+        async function loadProgressOverview() {
+            try {
+                const response = await fetch(`${API_BASE}/overview`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load progress overview');
+
+                const data = await response.json();
+                populateMembersTable(data.data.members);
+                initializeCharts(data.data.members);
+
+            } catch (error) {
+                console.error('Error loading progress overview:', error);
+                showError('Failed to load progress data');
+            }
+        }
+
+        // Load progress analytics
+        async function loadProgressAnalytics() {
+            try {
+                const response = await fetch(`${API_BASE}/analytics?period=30`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load analytics');
+
+                const data = await response.json();
+                updateTopPerformers(data.data.topPerformers);
+
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        // Populate members table
+        function populateMembersTable(members) {
+            const tbody = document.getElementById('membersTableBody');
+            tbody.innerHTML = '';
+
+            members.forEach(member => {
+                const row = document.createElement('tr');
+                const weightChangeClass = member.weightTrend > 0 ? 'progress-negative' : 
+                                        member.weightTrend < 0 ? 'progress-positive' : 'progress-neutral';
+                const weightChangeIcon = member.weightTrend > 0 ? 'fa-arrow-up' : 
+                                       member.weightTrend < 0 ? 'fa-arrow-down' : 'fa-minus';
+                const baselineStatusClass = member.hasBaseline ? 'text-green-600' : 'text-orange-600';
+                const baselineStatusText = member.hasBaseline ? 'Baseline Set' : 'No Baseline';
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                                    <i class="fas fa-user text-gray-600"></i>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${member.name}</div>
+                                <div class="text-sm text-gray-500">${member.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${member.baselineWeight ? `${member.baselineWeight} kg` : 'Not set'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${member.currentWeight ? `${member.currentWeight} kg` : 'N/A'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="${weightChangeClass} text-sm font-medium">
+                            <i class="fas ${weightChangeIcon}"></i>
+                            ${member.weightTrend ? `${Math.abs(member.weightTrend).toFixed(1)} kg` : 'No change'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${member.bmi || 'N/A'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-1 bg-gray-200 rounded-full h-2 mr-2">
+                                <div class="bg-blue-600 h-2 rounded-full" style="width: ${member.completionRate}%"></div>
+                            </div>
+                            <span class="text-sm text-gray-900">${member.completionRate}%</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-1 bg-gray-200 rounded-full h-2 mr-2">
+                                <div class="bg-green-600 h-2 rounded-full" style="width: ${member.attendanceRate}%"></div>
+                            </div>
+                            <span class="text-sm text-gray-900">${member.attendanceRate}%</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="${baselineStatusClass} text-sm font-medium">
+                            <i class="fas ${member.hasBaseline ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                            ${baselineStatusText}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Initialize charts
+        function initializeCharts(members) {
+            // Weight Progress Chart
+            const weightCtx = document.getElementById('weightChart').getContext('2d');
+            weightChart = new Chart(weightCtx, {
+                type: 'line',
+                data: {
+                    labels: members.map(m => m.name),
+                    datasets: [{
+                        label: 'Current Weight (kg)',
+                        data: members.map(m => m.currentWeight || 0),
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+
+            // Completion Rates Chart
+            const completionCtx = document.getElementById('completionChart').getContext('2d');
+            completionChart = new Chart(completionCtx, {
+                type: 'bar',
+                data: {
+                    labels: members.map(m => m.name),
+                    datasets: [{
+                        label: 'Completion Rate (%)',
+                        data: members.map(m => m.completionRate),
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)',
+                        borderColor: 'rgb(34, 197, 94)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update top performers
+        function updateTopPerformers(performers) {
+            const container = document.getElementById('topPerformers');
+            container.innerHTML = '';
+
+            performers.forEach((performer, index) => {
+                const medalColor = index === 0 ? 'text-yellow-500' : 
+                                  index === 1 ? 'text-gray-400' : 'text-orange-600';
+
+                const card = document.createElement('div');
+                card.className = 'bg-gray-50 rounded-lg p-4 text-center';
+                card.innerHTML = `
+                    <div class="text-3xl mb-2">
+                        <i class="fas fa-medal ${medalColor}"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900">${performer.name}</h4>
+                    <p class="text-sm text-gray-600">Completion: ${performer.completionRate}%</p>
+                    <p class="text-sm text-gray-600">Attendance: ${performer.attendanceRate}%</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // View member details
+        async function viewMemberDetails(memberId) {
+            try {
+                const response = await fetch(`${API_BASE}/member/${memberId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load member details');
+
+                const data = await response.json();
+                showMemberModal(data.data);
+
+            } catch (error) {
+                console.error('Error loading member details:', error);
+                showError('Failed to load member details');
+            }
+        }
+
+        // Show member modal
+        function showMemberModal(memberData) {
+            const modal = document.getElementById('memberModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+
+            modalTitle.textContent = `${memberData.member.name} - Progress Details`;
+
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Basic Info -->
+                    <div class="space-y-4">
+                        <h4 class="font-medium text-gray-900">Basic Information</h4>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p><strong>Email:</strong> ${memberData.member.email}</p>
+                            <p><strong>Current Weight:</strong> ${memberData.member.weight || 'N/A'} kg</p>
+                            <p><strong>Height:</strong> ${memberData.member.height || 'N/A'} cm</p>
+                            <p><strong>BMI:</strong> ${calculateBMI(memberData.member.weight, memberData.member.height)}</p>
+                        </div>
+                    </div>
+
+                    <!-- Progress Summary -->
+                    <div class="space-y-4">
+                        <h4 class="font-medium text-gray-900">Progress Summary</h4>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p><strong>Total Entries:</strong> ${memberData.summary.totalEntries}</p>
+                            <p><strong>First Entry:</strong> ${formatDate(memberData.summary.firstEntry)}</p>
+                            <p><strong>Last Entry:</strong> ${formatDate(memberData.summary.lastEntry)}</p>
+                            ${memberData.trends ? `
+                                <p><strong>Weight Change:</strong> ${memberData.trends.weightChange > 0 ? '+' : ''}${memberData.trends.weightChange.toFixed(1)} kg</p>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-3">Weight Progress</h4>
+                        <canvas id="memberWeightChart"></canvas>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-3">Body Measurements</h4>
+                        <canvas id="memberMeasurementsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Progress Entries -->
+                <div class="mt-6">
+                    <h4 class="font-medium text-gray-900 mb-3">Recent Progress Entries</h4>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Weight</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Body Fat</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${memberData.progressHistory.slice(0, 5).map(entry => `
+                                    <tr>
+                                        <td class="px-4 py-2 text-sm">${formatDate(entry.date)}</td>
+                                        <td class="px-4 py-2 text-sm">${entry.weight || 'N/A'} kg</td>
+                                        <td class="px-4 py-2 text-sm">${entry.bodyFat || 'N/A'}%</td>
+                                        <td class="px-4 py-2 text-sm">${entry.notes || '-'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+
+            // Initialize member-specific charts
+            setTimeout(() => {
+                initializeMemberCharts(memberData.charts);
+            }, 100);
+        }
+
+        // Initialize member-specific charts
+        function initializeMemberCharts(charts) {
+            // Member Weight Chart
+            const weightCtx = document.getElementById('memberWeightChart');
+            if (weightCtx) {
+                new Chart(weightCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: charts.weightData.map(d => formatDate(d.date)),
+                        datasets: [{
+                            label: 'Weight (kg)',
+                            data: charts.weightData.map(d => d.weight),
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Member Measurements Chart
+            const measurementsCtx = document.getElementById('memberMeasurementsChart');
+            if (measurementsCtx) {
+                new Chart(measurementsCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: charts.measurementData.map(d => formatDate(d.date)),
+                        datasets: [
+                            {
+                                label: 'Chest (cm)',
+                                data: charts.measurementData.map(d => d.chest),
+                                borderColor: 'rgb(239, 68, 68)',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Waist (cm)',
+                                data: charts.measurementData.map(d => d.waist),
+                                borderColor: 'rgb(34, 197, 94)',
+                                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Arms (cm)',
+                                data: charts.measurementData.map(d => d.arms),
+                                borderColor: 'rgb(168, 85, 247)',
+                                backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: false
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Close member modal
+        function closeMemberModal() {
+            document.getElementById('memberModal').classList.add('hidden');
+        }
+
+        // Utility functions
+        function calculateBMI(weight, height) {
+            if (!weight || !height) return 'N/A';
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+            return bmi.toFixed(1);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString();
+        }
+
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+
+        function showSuccess(message) {
+            alert('Success: ' + message);
+        }
+
+        // Baseline functionality
+        let allMembers = [];
+
+        // Load members for baseline form
+        async function loadMembersForBaseline() {
+            try {
+                const response = await fetch(`${API_BASE}/overview`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load members');
+
+                const data = await response.json();
+                allMembers = data.data.members;
+                populateMemberSelect();
+            } catch (error) {
+                console.error('Error loading members for baseline:', error);
+            }
+        }
+
+        // Populate member select dropdown
+        function populateMemberSelect() {
+            const select = document.getElementById('memberSelect');
+            select.innerHTML = '<option value="">Choose a member...</option>';
+            
+            allMembers.forEach(member => {
+                if (!member.hasBaseline) {
+                    const option = document.createElement('option');
+                    option.value = member.memberId;
+                    option.textContent = `${member.name} (${member.email})`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        // Setup baseline form
+        function setupBaselineForm() {
+            const form = document.getElementById('baselineForm');
+            const dateInput = document.getElementById('baselineDate');
+            
+            // Set today's date as default
+            dateInput.valueAsDate = new Date();
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await submitBaselineForm();
+            });
+        }
+
+        // Submit baseline form
+        async function submitBaselineForm() {
+            const memberId = document.getElementById('memberSelect').value;
+            const formData = {
+                weight: parseFloat(document.getElementById('weight').value),
+                height: parseFloat(document.getElementById('height').value),
+                bodyFat: parseFloat(document.getElementById('bodyFat').value) || null,
+                muscleMass: parseFloat(document.getElementById('muscleMass').value) || null,
+                measurements: {
+                    chest: parseFloat(document.getElementById('chest').value) || null,
+                    waist: parseFloat(document.getElementById('waist').value) || null,
+                    arms: parseFloat(document.getElementById('arms').value) || null,
+                    thighs: parseFloat(document.getElementById('thighs').value) || null
+                },
+                notes: document.getElementById('baselineNotes').value,
+                date: new Date(document.getElementById('baselineDate').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/baseline/${memberId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to create baseline');
+                }
+
+                const result = await response.json();
+                showSuccess('Baseline entry created successfully!');
+                
+                // Reset form and reload data
+                document.getElementById('baselineForm').reset();
+                document.getElementById('baselineDate').valueAsDate = new Date();
+                loadProgressOverview();
+                loadMembersForBaseline();
+
+            } catch (error) {
+                console.error('Error creating baseline:', error);
+                showError(error.message);
+            }
+        }
+
+        // Set baseline for specific member (quick action)
+        function setBaselineForMember(memberId, memberName) {
+            const select = document.getElementById('memberSelect');
+            select.value = memberId;
+            
+            // Scroll to baseline form
+            document.getElementById('baselineForm').scrollIntoView({ behavior: 'smooth' });
+            
+            // Focus on weight input
+            document.getElementById('weight').focus();
+        }
+
+        // Progress Entry Functionality
+        // Load members for progress form
+        async function loadMembersForProgress() {
+            try {
+                const response = await fetch(`${API_BASE}/overview`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load members');
+
+                const data = await response.json();
+                allMembers = data.data.members;
+                populateProgressMemberSelect();
+            } catch (error) {
+                console.error('Error loading members for progress:', error);
+            }
+        }
+
+        // Populate progress member select dropdown
+        function populateProgressMemberSelect() {
+            const select = document.getElementById('progressMemberSelect');
+            select.innerHTML = '<option value="">Choose a member...</option>';
+            
+            allMembers.forEach(member => {
+                // Allow all members (not just those without baseline) for progress entries
+                const option = document.createElement('option');
+                option.value = member.memberId;
+                option.textContent = `${member.name} (${member.email})`;
+                select.appendChild(option);
+            });
+        }
+
+        // Setup progress form
+        function setupProgressForm() {
+            const form = document.getElementById('progressForm');
+            const dateInput = document.getElementById('progressDate');
+            
+            // Set today's date as default
+            dateInput.valueAsDate = new Date();
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await submitProgressForm();
+            });
+        }
+
+        // Submit progress form
+        async function submitProgressForm() {
+            const memberId = document.getElementById('progressMemberSelect').value;
+            
+            if (!memberId) {
+                showError('Please select a member');
+                return;
+            }
+
+            const formData = {
+                memberId: memberId,
+                weight: parseFloat(document.getElementById('progressWeight').value),
+                height: parseFloat(document.getElementById('progressHeight').value),
+                bodyFat: parseFloat(document.getElementById('progressBodyFat').value) || null,
+                muscleMass: parseFloat(document.getElementById('progressMuscleMass').value) || null,
+                chest: parseFloat(document.getElementById('progressChest').value) || null,
+                waist: parseFloat(document.getElementById('progressWaist').value) || null,
+                arms: parseFloat(document.getElementById('progressArms').value) || null,
+                thighs: parseFloat(document.getElementById('progressThighs').value) || null,
+                notes: document.getElementById('progressNotes').value,
+                date: new Date(document.getElementById('progressDate').value)
+            };
+
+            // Validate required fields
+            if (!formData.weight || !formData.height) {
+                showError('Weight and height are required fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/progress/${memberId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to save progress entry');
+                }
+
+                const result = await response.json();
+                showSuccess('Progress entry saved successfully!');
+                
+                // Reset form and reload data with a small delay to ensure DB consistency
+                document.getElementById('progressForm').reset();
+                document.getElementById('progressDate').valueAsDate = new Date();
+                
+                // Add a small delay before reloading to ensure database consistency
+                setTimeout(() => {
+                    loadProgressOverview();
+                }, 500);
+
+            } catch (error) {
+                console.error('Error saving progress entry:', error);
+                showError(error.message);
+            }
+        }
+
+        // Enhanced member details to show baseline comparison
+        async function viewMemberDetails(memberId) {
+            try {
+                const response = await fetch(`${API_BASE}/baseline/${memberId}/comparison`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load member details');
+
+                const data = await response.json();
+                displayMemberDetailsWithBaseline(data.data);
+            } catch (error) {
+                console.error('Error loading member details:', error);
+                showError('Failed to load member details');
+            }
+        }
+
+        // Display member details with baseline comparison
+        function displayMemberDetailsWithBaseline(data) {
+            const modal = document.getElementById('memberModal');
+            const content = document.getElementById('modalContent');
+            
+            let improvementsHtml = '';
+            if (data.improvements && Object.keys(data.improvements).length > 0) {
+                improvementsHtml = `
+                    <div class="mt-6 p-4 bg-green-50 rounded-lg">
+                        <h4 class="font-medium text-green-900 mb-3">Progress from Baseline</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            ${data.improvements.weightChange !== undefined ? `
+                                <div class="flex justify-between">
+                                    <span class="text-gray-700">Weight Change:</span>
+                                    <span class="${data.improvements.weightChange < 0 ? 'text-green-600' : 'text-red-600'} font-medium">
+                                        ${data.improvements.weightChange > 0 ? '+' : ''}${data.improvements.weightChange.toFixed(1)} kg
+                                    </span>
+                                </div>
+                            ` : ''}
+                            ${data.improvements.bodyFatChange !== undefined ? `
+                                <div class="flex justify-between">
+                                    <span class="text-gray-700">Body Fat Change:</span>
+                                    <span class="${data.improvements.bodyFatChange < 0 ? 'text-green-600' : 'text-red-600'} font-medium">
+                                        ${data.improvements.bodyFatChange > 0 ? '+' : ''}${data.improvements.bodyFatChange.toFixed(1)}%
+                                    </span>
+                                </div>
+                            ` : ''}
+                            ${data.improvements.muscleMassChange !== undefined ? `
+                                <div class="flex justify-between">
+                                    <span class="text-gray-700">Muscle Mass Change:</span>
+                                    <span class="${data.improvements.muscleMassChange > 0 ? 'text-green-600' : 'text-red-600'} font-medium">
+                                        ${data.improvements.muscleMassChange > 0 ? '+' : ''}${data.improvements.muscleMassChange.toFixed(1)} kg
+                                    </span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            content.innerHTML = `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-blue-900 mb-2">Baseline Measurements</h4>
+                            ${data.baseline ? `
+                                <div class="space-y-1 text-sm">
+                                    <div><strong>Weight:</strong> ${data.baseline.weight} kg</div>
+                                    <div><strong>Height:</strong> ${data.baseline.height} cm</div>
+                                    <div><strong>BMI:</strong> ${data.baseline.bmi || calculateBMI(data.baseline.weight, data.baseline.height)}</div>
+                                    <div><strong>Body Fat:</strong> ${data.baseline.bodyFat || 'N/A'}%</div>
+                                    <div><strong>Muscle Mass:</strong> ${data.baseline.muscleMass || 'N/A'} kg</div>
+                                    <div><strong>Date:</strong> ${formatDate(data.baseline.date)}</div>
+                                </div>
+                            ` : '<p class="text-gray-500">No baseline data available</p>'}
+                        </div>
+                        
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-green-900 mb-2">Current Measurements</h4>
+                            ${data.latestProgress ? `
+                                <div class="space-y-1 text-sm">
+                                    <div><strong>Weight:</strong> ${data.latestProgress.weight} kg</div>
+                                    <div><strong>Height:</strong> ${data.latestProgress.height} cm</div>
+                                    <div><strong>BMI:</strong> ${data.latestProgress.bmi || calculateBMI(data.latestProgress.weight, data.latestProgress.height)}</div>
+                                    <div><strong>Body Fat:</strong> ${data.latestProgress.bodyFat || 'N/A'}%</div>
+                                    <div><strong>Muscle Mass:</strong> ${data.latestProgress.muscleMass || 'N/A'} kg</div>
+                                    <div><strong>Date:</strong> ${formatDate(data.latestProgress.date)}</div>
+                                </div>
+                            ` : '<p class="text-gray-500">No progress data available</p>'}
+                        </div>
+                    </div>
+                    
+                    ${improvementsHtml}
+                    
+                    <div class="text-sm text-gray-600">
+                        <strong>Total Progress Entries:</strong> ${data.progressEntriesCount}
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function showError(message) {
+            // Simple error display - you might want to use a toast notification library
+            alert(message);
+        }
+    </script>
+</body>
+</html>
